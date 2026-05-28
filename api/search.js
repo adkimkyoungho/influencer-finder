@@ -117,7 +117,8 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const { keywords, advertiser, product, category, targetAge, minSubs, claudeApiKey, directPrompt } = req.body;
+    const { keyword, keywords, advertiser, product, category, targetAge, minSubs, claudeApiKey, directPrompt } = req.body;
+    const kwList = keyword ? [keyword] : (keywords || []);
 
     // directPrompt 모드: 채널 수집 없이 Claude API만 호출
     if (directPrompt && claudeApiKey) {
@@ -132,7 +133,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({ analysis });
     }
 
-    if (!keywords || keywords.length === 0) {
+    if (!kwList || kwList.length === 0) {
       return res.status(400).json({ error: '키워드를 입력하세요' });
     }
 
@@ -140,7 +141,7 @@ module.exports = async (req, res) => {
     const allChannels = [];
     const seen = new Set();
 
-    for (const kw of keywords.slice(0, 3)) {
+    for (const kw of kwList.slice(0, 3)) {
       const channels = await scrapeYoutube(kw);
       for (const ch of channels) {
         if (!seen.has(ch.channelId)) {
