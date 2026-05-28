@@ -117,7 +117,20 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const { keywords, advertiser, product, category, targetAge, minSubs, claudeApiKey } = req.body;
+    const { keywords, advertiser, product, category, targetAge, minSubs, claudeApiKey, directPrompt } = req.body;
+
+    // directPrompt 모드: 채널 수집 없이 Claude API만 호출
+    if (directPrompt && claudeApiKey) {
+      const claudeResponse = await callClaude(claudeApiKey, directPrompt);
+      let analysis;
+      try {
+        const jsonMatch = claudeResponse.match(/\{[\s\S]*\}/);
+        analysis = jsonMatch ? JSON.parse(jsonMatch[0]) : null;
+      } catch (e) {
+        analysis = { raw: claudeResponse };
+      }
+      return res.status(200).json({ analysis });
+    }
 
     if (!keywords || keywords.length === 0) {
       return res.status(400).json({ error: '키워드를 입력하세요' });

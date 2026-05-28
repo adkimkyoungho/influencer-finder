@@ -21,8 +21,6 @@
   .topbar-sub { font-size: 12px; color: var(--text3); }
   .topbar-tag { margin-left: auto; font-size: 10px; padding: 3px 8px; border-radius: 4px; background: var(--accent-light); color: var(--accent); border: 1px solid rgba(45,91,227,0.2); font-family: 'JetBrains Mono', monospace; }
   .main { max-width: 780px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
-  .page-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.5px; }
-  .page-sub { font-size: 13px; color: var(--text2); margin-bottom: 2rem; }
   .section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
   .section-label { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -91,21 +89,17 @@
 </div>
 
 <div class="main">
-  <div class="page-title">인플루언서 서칭</div>
-  <div class="page-sub">유튜브 실제 검색결과에서 채널을 수집하고 Claude AI가 광고 캠페인에 맞는 인플루언서를 추천합니다.</div>
+  <div style="font-size:22px;font-weight:700;margin-bottom:4px;letter-spacing:-0.5px;">인플루언서 서칭</div>
+  <div style="font-size:13px;color:var(--text2);margin-bottom:2rem;">유튜브 실제 검색결과에서 채널을 수집하고 Claude AI가 광고 캠페인에 맞는 인플루언서를 추천합니다.</div>
 
-  <!-- API Key -->
   <div class="api-section">
     <div class="section-label">Claude API Key</div>
     <div class="field">
       <input type="password" id="api-key" placeholder="sk-ant-api03-..." />
-      <div class="api-note">
-        없으면 채널만 수집됩니다. AI 추천을 받으려면 <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a>에서 발급 (약 $0.003/회)
-      </div>
+      <div class="api-note">없으면 채널만 수집됩니다. AI 추천을 받으려면 <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a>에서 발급 (약 $0.003/회)</div>
     </div>
   </div>
 
-  <!-- 캠페인 정보 -->
   <div class="section">
     <div class="section-label">캠페인 정보</div>
     <div class="row2" style="margin-bottom:12px">
@@ -123,7 +117,6 @@
     </div>
   </div>
 
-  <!-- 키워드 -->
   <div class="section">
     <div class="section-label">유튜브 검색 키워드</div>
     <div class="field"><label>키워드 (쉼표 구분, 최대 3개)</label>
@@ -146,7 +139,6 @@
 
   <button class="btn-primary" id="run-btn" onclick="runSearch()">🔍 검색 실행</button>
 
-  <!-- 진행 상황 -->
   <div class="progress section" id="progress">
     <div class="section-label">진행 상황</div>
     <div class="step" id="s1"><div class="step-dot">1</div><span id="s1t">유튜브 채널 수집 중...</span></div>
@@ -157,15 +149,12 @@
   <div class="error" id="error"></div>
   <div class="result-area" id="results"></div>
 
-  <!-- API Key 없을 때 Claude 연동 -->
   <div class="prompt-preview" id="prompt-preview">
     <div class="section">
       <div class="section-label">Claude 분석 준비 완료 (API Key 없음)</div>
       <div class="prompt-box" id="prompt-box"></div>
       <button class="btn-claude" onclick="openClaude()">✦ Claude에서 분석하기</button>
-      <div class="how-to">
-        💡 버튼 클릭 → 프롬프트 자동 복사 → claude.ai 새 탭 오픈 → <strong>Ctrl+V 붙여넣기</strong>
-      </div>
+      <div class="how-to">💡 버튼 클릭 → 프롬프트 자동 복사 → claude.ai 새 탭 오픈 → <strong>Ctrl+V 붙여넣기</strong></div>
     </div>
   </div>
 </div>
@@ -205,27 +194,7 @@ function buildPrompt(channels, advertiser, product, category, age) {
     const titles = ch.titles?.join(' / ') || '';
     return `${i+1}. ${ch.name}${titles ? '\n   최근 영상: ' + titles : ''}`;
   }).join('\n\n');
-
-  return `당신은 디지털 광고 인플루언서 마케팅 전문가입니다.
-
-## 캠페인 정보
-- 광고주: ${advertiser}
-- 광고 상품: ${product}
-- 카테고리/소구점: ${category}
-- 타겟 연령대: ${age}
-
-## 상품 설명
-${product}은 ${advertiser} 구독 서비스에 포함된 AI 구독 상품입니다. Gemini Advanced 등 Google AI 기능을 포함하며, AI 툴을 업무에 활용하는 ${age} 직장인/크리에이터가 주요 타겟입니다.
-
-## 유튜브 실제 검색결과 채널 목록 (${channels.length}개)
-${list}
-
-## 분석 요청
-위 채널들을 이 광고 캠페인 기준으로 분석하고 JSON만 응답하세요 (다른 텍스트 없이):
-
-{"tier1":[{"name":"채널명","reason":"추천이유","adType":"추천광고형태","score":90}],"tier2":[{"name":"채널명","reason":"추천이유","adType":"추천광고형태","score":75}],"tier3":[{"name":"채널명","reason":"추천이유","adType":"추천광고형태","score":60}],"excluded":[{"name":"채널명","reason":"제외이유"}]}
-
-판단기준: 개인 크리에이터 여부, 채널 주제와 상품 연관성, 시청자층 타겟 일치, PPL 자연스러움. 언론사/기업채널/뉴스채널은 excluded에 넣으세요.`;
+  return `당신은 디지털 광고 인플루언서 마케팅 전문가입니다.\n\n## 캠페인 정보\n- 광고주: ${advertiser}\n- 광고 상품: ${product}\n- 카테고리/소구점: ${category}\n- 타겟 연령대: ${age}\n\n## 유튜브 실제 검색결과 채널 목록 (${channels.length}개)\n${list}\n\n## 분석 요청\n위 채널들을 이 광고 캠페인 기준으로 분석하고 JSON만 응답하세요:\n\n{"tier1":[{"name":"채널명","reason":"추천이유","adType":"추천광고형태","score":90}],"tier2":[{"name":"채널명","reason":"추천이유","adType":"추천광고형태","score":75}],"tier3":[{"name":"채널명","reason":"추천이유","adType":"추천광고형태","score":60}],"excluded":[{"name":"채널명","reason":"제외이유"}]}\n\n판단기준: 개인 크리에이터 여부, 채널 주제와 상품 연관성, 시청자층 타겟 일치. 언론사/기업채널은 excluded에 넣으세요.`;
 }
 
 function renderResults(analysis, advertiser, product) {
@@ -235,9 +204,7 @@ function renderResults(analysis, advertiser, product) {
     tier2: { label: '🥈 Tier 2 — 추천', cls: 'tier2-header' },
     tier3: { label: '🥉 Tier 3 — 보조 추천', cls: 'tier3-header' },
   };
-
   let html = `<div style="font-size:12px;color:var(--text3);margin-bottom:12px;font-family:'JetBrains Mono',monospace;">${advertiser} · ${product} 분석 완료</div>`;
-
   for (const [tier, cfg] of Object.entries(tierConfig)) {
     const items = analysis[tier] || [];
     if (!items.length) continue;
@@ -246,9 +213,7 @@ function renderResults(analysis, advertiser, product) {
       html += `<div class="channel-card">
         <div class="channel-name">${ch.name}</div>
         <div class="channel-reason">${ch.reason}</div>
-        <div class="channel-meta">
-          <span class="meta-tag">🎯 ${ch.adType || 'PPL'}</span>
-        </div>
+        <div class="channel-meta"><span class="meta-tag">🎯 ${ch.adType || 'PPL'}</span></div>
         <div class="score-bar">
           <div class="score-label">적합도</div>
           <div class="bar"><div class="bar-fill" style="width:0%" data-w="${ch.score}%"></div></div>
@@ -258,7 +223,6 @@ function renderResults(analysis, advertiser, product) {
     });
     html += `</div>`;
   }
-
   if (analysis.excluded?.length) {
     html += `<div class="result-section"><div class="tier-header excl-header">✗ 제외 채널 (${analysis.excluded.length}개)</div>`;
     analysis.excluded.forEach(ch => {
@@ -266,7 +230,6 @@ function renderResults(analysis, advertiser, product) {
     });
     html += `</div>`;
   }
-
   container.innerHTML = html;
   setTimeout(() => {
     document.querySelectorAll('.bar-fill').forEach(el => { el.style.width = el.dataset.w; });
@@ -304,14 +267,14 @@ async function runSearch() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ keyword: kw })
       });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `서버 오류 ${res.status}`);
+      }
       const data = await res.json();
       if (data.channels) {
         data.channels.forEach(ch => {
           if (!allChannels.has(ch.name)) allChannels.set(ch.name, ch.titles || []);
-          else {
-            const existing = allChannels.get(ch.name);
-            allChannels.set(ch.name, [...new Set([...existing, ...(ch.titles||[])])]);
-          }
         });
       }
       await new Promise(r => setTimeout(r, 400));
@@ -320,34 +283,34 @@ async function runSearch() {
     const channelList = Array.from(allChannels.entries()).map(([name, titles]) => ({ name, titles }));
     setStep(1, 'done', `채널 수집 완료 — ${channelList.length}개`);
 
-    if (channelList.length === 0) throw new Error('채널을 수집하지 못했습니다.');
+    if (channelList.length === 0) throw new Error('채널을 수집하지 못했습니다. 유튜브 크롤링이 차단됐을 수 있습니다.');
 
     // Step 2: AI 분석
     setStep(2, 'active', 'Claude AI 분석 중...');
     generatedPrompt = buildPrompt(channelList, advertiser, product, category, age);
 
     if (apiKey) {
-      const claudeRes = await fetch('https://api.anthropic.com/v1/messages', {
+      // Vercel 서버 경유로 Claude API 호출 (CORS 없음)
+      const claudeRes = await fetch('/api/search', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 2000,
-          messages: [{ role: 'user', content: generatedPrompt }]
+          keywords: [],
+          advertiser, product, category, targetAge: age,
+          claudeApiKey: apiKey,
+          directPrompt: generatedPrompt
         })
       });
+      if (!claudeRes.ok) {
+        const err = await claudeRes.json().catch(() => ({}));
+        throw new Error(err.error || 'AI 분석 실패');
+      }
       const claudeData = await claudeRes.json();
-      if (!claudeRes.ok) throw new Error(claudeData.error?.message || 'Claude API 오류');
+      if (!claudeData.analysis) throw new Error('AI 분석 결과가 없습니다.');
 
-      const text = claudeData.content[0].text.replace(/```json|```/g, '').trim();
-      const analysis = JSON.parse(text);
       setStep(2, 'done', 'AI 분석 완료');
       setStep(3, 'done', '결과 생성 완료');
-      renderResults(analysis, advertiser, product);
+      renderResults(claudeData.analysis, advertiser, product);
     } else {
       setStep(2, 'done', 'API Key 없음 — Claude 직접 분석 모드');
       setStep(3, 'done', '프롬프트 준비 완료');
@@ -368,7 +331,6 @@ function openClaude() {
     setTimeout(() => alert('Claude 새 탭이 열렸습니다!\nCtrl+V로 붙여넣기하면 분석이 시작됩니다.'), 500);
   }).catch(() => {
     window.open('https://claude.ai/new', '_blank');
-    alert('프롬프트를 수동으로 복사해서 붙여넣어 주세요.');
   });
 }
 </script>
