@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인플루언서 파인더 | NHN AD</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap');
+  :root {
+    --bg: #f5f4f0; --surface: #fff; --surface2: #f0efe9;
+    --border: #e2e0d8; --accent: #2d5be3; --accent-light: #eef1fd;
+    --text: #1a1a1a; --text2: #666660; --text3: #aaa89e;
+    --green: #1a7a4a; --green-bg: #e8f5ee;
+    --yellow: #8a6200; --yellow-bg: #fef9e6; --red: #cc2222;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', sans-serif; min-height: 100vh; }
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; height: 52px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 100; }
+  .topbar-logo { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: var(--accent); }
+  .topbar-sep { color: var(--border); }
+  .topbar-sub { font-size: 12px; color: var(--text3); }
+  .topbar-tag { margin-left: auto; font-size: 10px; padding: 3px 8px; border-radius: 4px; background: var(--accent-light); color: var(--accent); border: 1px solid rgba(45,91,227,0.2); font-family: 'JetBrains Mono', monospace; }
+  .main { max-width: 780px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .page-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.5px; }
+  .page-sub { font-size: 13px; color: var(--text2); margin-bottom: 2rem; }
+  .section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .section-label { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; color: var(--text2); font-weight: 500; }
+  input, select { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; color: var(--text); font-size: 13px; font-family: 'Noto Sans KR', sans-serif; outline: none; transition: border-color 0.15s; width: 100%; }
+  input:focus, select:focus { border-color: var(--accent); background: white; }
+  .kw-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .kw { font-size: 12px; padding: 4px 11px; border-radius: 20px; border: 1px solid var(--border); color: var(--text2); cursor: pointer; background: var(--surface2); transition: all 0.1s; user-select: none; }
+  .kw:hover { border-color: var(--accent); color: var(--accent); }
+  .kw.on { background: var(--accent-light); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+  .btn-primary { width: 100%; padding: 13px; background: var(--accent); border: none; border-radius: 10px; color: white; font-size: 14px; font-weight: 700; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; transition: all 0.15s; margin-top: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-primary:hover { background: #2450cc; }
+  .btn-primary:disabled { background: var(--border); cursor: not-allowed; color: var(--text3); }
+  .progress { display: none; margin-top: 1rem; }
+  .progress.show { display: block; }
+  .step { display: flex; align-items: center; gap: 10px; padding: 10px 0; font-size: 13px; color: var(--text3); border-bottom: 1px solid var(--border); }
+  .step:last-child { border-bottom: none; }
+  .step.active { color: var(--text); }
+  .step.done { color: var(--text2); }
+  .step-dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-family: 'JetBrains Mono', monospace; flex-shrink: 0; background: var(--surface2); border: 1px solid var(--border); color: var(--text3); transition: all 0.2s; }
+  .step.active .step-dot { background: var(--accent-light); border-color: var(--accent); color: var(--accent); animation: blink 1.2s infinite; }
+  .step.done .step-dot { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.4} }
+  .result-area { margin-top: 1rem; }
+  .result-section { margin-bottom: 1rem; }
+  .tier-header { padding: 10px 16px; border-radius: 8px 8px 0 0; font-size: 13px; font-weight: 700; border: 1px solid; border-bottom: none; }
+  .tier1-header { background: #e8f5e9; color: #1b5e20; border-color: #a5d6a7; }
+  .tier2-header { background: #fff9c4; color: #f57f17; border-color: #fff176; }
+  .tier3-header { background: #f5f5f5; color: #616161; border-color: #e0e0e0; }
+  .excl-header { background: #ffebee; color: #b71c1c; border-color: #ffcdd2; }
+  .channel-card { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-top: none; }
+  .channel-card:last-child { border-radius: 0 0 8px 8px; }
+  .channel-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .channel-reason { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 6px; }
+  .channel-meta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .meta-tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: var(--surface2); border: 1px solid var(--border); color: var(--text2); }
+  .score-bar { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .score-label { font-size: 11px; color: var(--text3); white-space: nowrap; }
+  .bar { flex: 1; height: 4px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(to right, var(--accent), #7c9ff5); border-radius: 4px; transition: width 0.8s ease; }
+  .score-num { font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--accent); min-width: 28px; text-align: right; }
+  .excl-item { padding: 8px 16px; font-size: 13px; color: var(--text2); border: 1px solid var(--border); border-top: none; background: var(--surface); }
+  .excl-item:last-child { border-radius: 0 0 8px 8px; }
+  .excl-name { font-weight: 500; color: var(--text); }
+  .prompt-preview { display: none; margin-top: 1rem; }
+  .prompt-preview.show { display: block; }
+  .prompt-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--text2); white-space: pre-wrap; max-height: 200px; overflow-y: auto; line-height: 1.7; margin-bottom: 1rem; }
+  .btn-claude { width: 100%; padding: 13px; background: #1a1a1a; border: none; border-radius: 10px; color: white; font-size: 14px; font-weight: 700; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-claude:hover { background: #333; }
+  .how-to { background: var(--yellow-bg); border: 1px solid rgba(138,98,0,0.2); border-radius: 10px; padding: 1rem; margin-top: 1rem; font-size: 13px; color: var(--text2); line-height: 2; }
+  .how-to strong { color: var(--text); }
+  .error { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--red); margin-top: 1rem; display: none; }
+  .api-section { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .api-note { font-size: 12px; color: var(--yellow); margin-top: 6px; }
+  .api-note a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-logo">INFLUENCER FINDER</div>
+  <div class="topbar-sep">·</div>
+  <div class="topbar-sub">유튜브 실검 기반 AI 인플루언서 추천</div>
+  <div class="topbar-tag">NHN AD</div>
+</div>
+
+<div class="main">
+  <div class="page-title">인플루언서 서칭</div>
+  <div class="page-sub">유튜브 실제 검색결과에서 채널을 수집하고 Claude AI가 광고 캠페인에 맞는 인플루언서를 추천합니다.</div>
+
+  <!-- API Key -->
+  <div class="api-section">
+    <div class="section-label">Claude API Key</div>
+    <div class="field">
+      <input type="password" id="api-key" placeholder="sk-ant-api03-..." />
+      <div class="api-note">
+        없으면 채널만 수집됩니다. AI 추천을 받으려면 <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a>에서 발급 (약 $0.003/회)
+      </div>
+    </div>
+  </div>
+
+  <!-- 캠페인 정보 -->
+  <div class="section">
+    <div class="section-label">캠페인 정보</div>
+    <div class="row2" style="margin-bottom:12px">
+      <div class="field"><label>광고주</label><input type="text" id="advertiser" value="LG U+ 유독" /></div>
+      <div class="field"><label>광고 상품</label><input type="text" id="product" value="구글 AI PRO" /></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label>카테고리 / 소구점</label><input type="text" id="category" value="AI 구독, 업무효율" /></div>
+      <div class="field"><label>타겟 연령대</label>
+        <select id="age"><option>전 연령</option><option selected>20-30대</option><option>30-40대</option><option>20-40대</option></select>
+      </div>
+      <div class="field"><label>최소 구독자</label>
+        <select id="minsub"><option value="1000">1천명↑</option><option value="10000" selected>1만명↑</option><option value="50000">5만명↑</option><option value="100000">10만명↑</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 키워드 -->
+  <div class="section">
+    <div class="section-label">유튜브 검색 키워드</div>
+    <div class="field"><label>키워드 (쉼표 구분, 최대 3개)</label>
+      <input type="text" id="keywords" value="AI 활용, 인공지능" />
+    </div>
+    <div class="kw-row">
+      <span class="kw" onclick="toggleKw(this)">AI</span>
+      <span class="kw" onclick="toggleKw(this)">챗GPT</span>
+      <span class="kw" onclick="toggleKw(this)">인공지능</span>
+      <span class="kw" onclick="toggleKw(this)">생산성</span>
+      <span class="kw" onclick="toggleKw(this)">자기계발</span>
+      <span class="kw" onclick="toggleKw(this)">직장인</span>
+      <span class="kw" onclick="toggleKw(this)">테크리뷰</span>
+      <span class="kw" onclick="toggleKw(this)">뷰티</span>
+      <span class="kw" onclick="toggleKw(this)">먹방</span>
+      <span class="kw" onclick="toggleKw(this)">게임</span>
+      <span class="kw" onclick="toggleKw(this)">여행</span>
+    </div>
+  </div>
+
+  <button class="btn-primary" id="run-btn" onclick="runSearch()">🔍 검색 실행</button>
+
+  <!-- 진행 상황 -->
+  <div class="progress section" id="progress">
+    <div class="section-label">진행 상황</div>
+    <div class="step" id="s1"><div class="step-dot">1</div><span id="s1t">유튜브 채널 수집 중...</span></div>
+    <div class="step" id="s2"><div class="step-dot">2</div><span id="s2t">Claude AI 분석 중...</span></div>
+    <div class="step" id="s3"><div class="step-dot">3</div><span id="s3t">결과 생성 중...</span></div>
+  </div>
+
+  <div class="error" id="error"></div>
+  <div class="result-area" id="results"></div>
+
+  <!-- API Key 없을 때 Claude 연동 -->
+  <div class="prompt-preview" id="prompt-preview">
+    <div class="section">
+      <div class="section-label">Claude 분석 준비 완료 (API Key 없음)</div>
+      <div class="prompt-box" id="prompt-box"></div>
+      <button class="btn-claude" onclick="openClaude()">✦ Claude에서 분석하기</button>
+      <div class="how-to">
+        💡 버튼 클릭 → 프롬프트 자동 복사 → claude.ai 새 탭 오픈 → <strong>Ctrl+V 붙여넣기</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let generatedPrompt = '';
+
+function toggleKw(el) {
+  el.classList.toggle('on');
+  const input = document.getElementById('keywords');
+  const current = input.value.split(',').map(k => k.trim()).filter(Boolean);
+  const kw = el.textContent;
+  if (el.classList.contains('on')) {
+    if (!current.includes(kw)) { current.push(kw); input.value = current.join(', '); }
+  } else {
+    input.value = current.filter(k => k !== kw).join(', ');
+  }
+}
+
+function setStep(n, state, text) {
+  const step = document.getElementById(`s${n}`);
+  const dot = step.querySelector('.step-dot');
+  step.className = `step ${state}`;
+  if (state === 'done') dot.textContent = '✓';
+  else dot.textContent = n;
+  if (text) document.getElementById(`s${n}t`).textContent = text;
+}
+
+function showError(msg) {
+  const el = document.getElementById('error');
+  el.textContent = '⚠ ' + msg;
+  el.style.display = 'block';
+}
+
+function buildPrompt(channels, advertiser, product, category, age) {
+  const list = channels.map((ch, i) => {
+    const titles = ch.titles?.join(' / ') || '';
+    return `${i+1}. ${ch.name}${titles ? '\n   최근 영상: ' + titles : ''}`;
+  }).join('\n\n');
+
+  return `당신은 디지털 광고 인플루언서 마케팅 전문가입니다.
+
+## 캠페인 정보
+- 광고주: ${advertiser}
+- 광고 상품: ${product}
+- 카테고리/소구점: ${category}
+- 타겟 연령대: ${age}
+
+## 상품 설명
+${product}은 ${advertiser} 구독 서비스에 포함된 AI 구독 상품입니다. Gemini Advanced 등 Google AI 기능을 포함하며, AI 툴을 업무에 활용하는 ${age} 직장인/크리에이터가 주요 타겟입니다.
+
+## 유튜브 실제 검색결과 채널 목록 (${channels.length}개)
+${list}
+
+## 분석 요청
+위 채널들을 이 광고 캠페인 기준으로 분석하고 JSON만 응답하세요 (다른 텍스트 없이):
+
+{"tier1":[{"name":"채널명","reason":"추천이유","adType":"추천광고형태","score":90}],"tier2":[{"name":"채널명","reason":"추천이유","adType":"추천광고형태","score":75}],"tier3":[{"name":"채널명","reason":"추천이유","adType":"추천광고형태","score":60}],"excluded":[{"name":"채널명","reason":"제외이유"}]}
+
+판단기준: 개인 크리에이터 여부, 채널 주제와 상품 연관성, 시청자층 타겟 일치, PPL 자연스러움. 언론사/기업채널/뉴스채널은 excluded에 넣으세요.`;
+}
+
+function renderResults(analysis, advertiser, product) {
+  const container = document.getElementById('results');
+  const tierConfig = {
+    tier1: { label: '🥇 Tier 1 — 강력 추천', cls: 'tier1-header' },
+    tier2: { label: '🥈 Tier 2 — 추천', cls: 'tier2-header' },
+    tier3: { label: '🥉 Tier 3 — 보조 추천', cls: 'tier3-header' },
+  };
+
+  let html = `<div style="font-size:12px;color:var(--text3);margin-bottom:12px;font-family:'JetBrains Mono',monospace;">${advertiser} · ${product} 분석 완료</div>`;
+
+  for (const [tier, cfg] of Object.entries(tierConfig)) {
+    const items = analysis[tier] || [];
+    if (!items.length) continue;
+    html += `<div class="result-section"><div class="tier-header ${cfg.cls}">${cfg.label} (${items.length}개)</div>`;
+    items.forEach(ch => {
+      html += `<div class="channel-card">
+        <div class="channel-name">${ch.name}</div>
+        <div class="channel-reason">${ch.reason}</div>
+        <div class="channel-meta">
+          <span class="meta-tag">🎯 ${ch.adType || 'PPL'}</span>
+        </div>
+        <div class="score-bar">
+          <div class="score-label">적합도</div>
+          <div class="bar"><div class="bar-fill" style="width:0%" data-w="${ch.score}%"></div></div>
+          <div class="score-num">${ch.score}</div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (analysis.excluded?.length) {
+    html += `<div class="result-section"><div class="tier-header excl-header">✗ 제외 채널 (${analysis.excluded.length}개)</div>`;
+    analysis.excluded.forEach(ch => {
+      html += `<div class="excl-item"><span class="excl-name">${ch.name}</span> — ${ch.reason}</div>`;
+    });
+    html += `</div>`;
+  }
+
+  container.innerHTML = html;
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(el => { el.style.width = el.dataset.w; });
+  }, 100);
+}
+
+async function runSearch() {
+  const apiKey = document.getElementById('api-key').value.trim();
+  const advertiser = document.getElementById('advertiser').value.trim();
+  const product = document.getElementById('product').value.trim();
+  const category = document.getElementById('category').value.trim();
+  const age = document.getElementById('age').value;
+  const kwRaw = document.getElementById('keywords').value.trim();
+
+  if (!advertiser || !product) { showError('광고주와 광고 상품을 입력해주세요.'); return; }
+  if (!kwRaw) { showError('검색 키워드를 입력해주세요.'); return; }
+
+  const keywords = kwRaw.split(',').map(k => k.trim()).filter(Boolean).slice(0, 3);
+
+  document.getElementById('error').style.display = 'none';
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('prompt-preview').classList.remove('show');
+  document.getElementById('progress').classList.add('show');
+  document.getElementById('run-btn').disabled = true;
+  [1,2,3].forEach(n => setStep(n, ''));
+
+  try {
+    // Step 1: 채널 수집
+    setStep(1, 'active', `유튜브 채널 수집 중: "${keywords.join('", "')}"...`);
+
+    const allChannels = new Map();
+    for (const kw of keywords) {
+      const res = await fetch('/api/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ keyword: kw })
+      });
+      const data = await res.json();
+      if (data.channels) {
+        data.channels.forEach(ch => {
+          if (!allChannels.has(ch.name)) allChannels.set(ch.name, ch.titles || []);
+          else {
+            const existing = allChannels.get(ch.name);
+            allChannels.set(ch.name, [...new Set([...existing, ...(ch.titles||[])])]);
+          }
+        });
+      }
+      await new Promise(r => setTimeout(r, 400));
+    }
+
+    const channelList = Array.from(allChannels.entries()).map(([name, titles]) => ({ name, titles }));
+    setStep(1, 'done', `채널 수집 완료 — ${channelList.length}개`);
+
+    if (channelList.length === 0) throw new Error('채널을 수집하지 못했습니다.');
+
+    // Step 2: AI 분석
+    setStep(2, 'active', 'Claude AI 분석 중...');
+    generatedPrompt = buildPrompt(channelList, advertiser, product, category, age);
+
+    if (apiKey) {
+      const claudeRes = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 2000,
+          messages: [{ role: 'user', content: generatedPrompt }]
+        })
+      });
+      const claudeData = await claudeRes.json();
+      if (!claudeRes.ok) throw new Error(claudeData.error?.message || 'Claude API 오류');
+
+      const text = claudeData.content[0].text.replace(/```json|```/g, '').trim();
+      const analysis = JSON.parse(text);
+      setStep(2, 'done', 'AI 분석 완료');
+      setStep(3, 'done', '결과 생성 완료');
+      renderResults(analysis, advertiser, product);
+    } else {
+      setStep(2, 'done', 'API Key 없음 — Claude 직접 분석 모드');
+      setStep(3, 'done', '프롬프트 준비 완료');
+      document.getElementById('prompt-box').textContent = generatedPrompt;
+      document.getElementById('prompt-preview').classList.add('show');
+    }
+
+  } catch(e) {
+    showError(e.message);
+  } finally {
+    document.getElementById('run-btn').disabled = false;
+  }
+}
+
+function openClaude() {
+  navigator.clipboard.writeText(generatedPrompt).then(() => {
+    window.open('https://claude.ai/new', '_blank');
+    setTimeout(() => alert('Claude 새 탭이 열렸습니다!\nCtrl+V로 붙여넣기하면 분석이 시작됩니다.'), 500);
+  }).catch(() => {
+    window.open('https://claude.ai/new', '_blank');
+    alert('프롬프트를 수동으로 복사해서 붙여넣어 주세요.');
+  });
+}
+</script>
+</body>
+</html>
